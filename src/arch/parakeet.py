@@ -1,8 +1,7 @@
-%%writefile /kaggle/working/wazo-bench/src/arch/parakeet.py
 import nemo.collections.asr as nemo_asr
-from omegaconf import open_dict
 from ekko_bench.adapters import model
 from ekko_bench.domain.config import SliceConfig
+from omegaconf import open_dict
 
 
 class Parakeet(model.BaseModel):
