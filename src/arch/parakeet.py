@@ -21,4 +21,4 @@ class Parakeet(model.BaseModel):
 
     def __call__(self, inputs, metadata: SliceConfig):
         transcripts = self.model.transcribe(inputs, batch_size=16)
-        return transcripts
+        return [t.text if hasattr(t, "text") else str(t) for t in transcripts]
