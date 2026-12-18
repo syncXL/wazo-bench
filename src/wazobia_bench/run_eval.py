@@ -14,7 +14,7 @@ from wazobia_bench.evaluator.setup import setup_evaluator
 from wazobia_bench.schema import base
 
 
-@hydra.main(version_base=None, config_path="../../recipes", config_name="languages/yoruba.yaml")
+@hydra.main(version_base=None, config_path="recipes", config_name="languages/yoruba")
 def evaluate(cfg: base.EvaluationCFG) -> Mapping[str, float]:
     model = setup_model(cfg.model, cfg.eval_ds.sample_rate)
     datamodules = setup_datamodule(cfg.eval_ds, cfg.model.batch_size)
