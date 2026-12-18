@@ -1,7 +1,16 @@
+import sys
 from dataclasses import dataclass
-
 from typing import Any
-from enum import StrEnum
+
+if sys.version_info >= (3, 11):
+    from enum import StrEnum
+else:
+    from enum import Enum
+
+    class StrEnum(str, Enum):
+        def __str__(self) -> str:
+            return str(self.value)
+
 from hydra.core.config_store import ConfigStore
 
 class ModelBackend(StrEnum):

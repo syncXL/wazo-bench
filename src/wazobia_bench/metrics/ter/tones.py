@@ -5,8 +5,17 @@ Provides per-language tone-bearer and tone-extraction policies keyed by
 """
 
 from dataclasses import dataclass
-from enum import StrEnum
+import sys
 import unicodedata
+
+if sys.version_info >= (3, 11):
+    from enum import StrEnum
+else:
+    from enum import Enum
+
+    class StrEnum(str, Enum):
+        def __str__(self) -> str:
+            return str(self.value)
 
 
 ACUTE = "\u0301"
