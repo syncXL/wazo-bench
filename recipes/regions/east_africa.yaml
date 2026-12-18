@@ -1,0 +1,12 @@
+# @package _global_
+defaults:
+  - /languages/amharic
+  - /languages/luganda
+  - /languages/luo
+  - /languages/malagasy
+  - /languages/nyanja
+  - /languages/oromo
+  - /languages/somali
+  - /languages/swahili
+  - /languages/tigrinya
+  - _self_

@@ -1,0 +1,56 @@
+defaults:
+  - /evaluator/lightning@evaluator
+  - _self_
+
+model:
+  model_id: ???
+  arch: ???
+  dir: ???
+  backend: transformers
+  dtype: bfloat16
+  trust_remote_code: false
+  batch_size: 16
+  generation:
+    max_new_tokens: 256
+    num_beams: 1
+  coverage: null
+  skip_uncovered: false
+  use_adapter: false
+
+source:
+  url: ???
+  name: ???
+  user: ???
+
+eval_ds:
+  sample_rate: 16_000
+  streaming: true
+  pin_memory: true
+  num_workers: -1
+  normalize:
+    remove_digits: true
+    preserve_diacritics: true
+  repo_path: nolimitsxl/wazobia-asr-leaderboard
+  audio_key: audio
+  text_key: text
+  hf_data_cfg: {}
+
+metrics:
+  - wer
+  - cer
+  - ter
+  - rtfx
+
+aggregates:
+  group_by:
+    - language
+    - source
+  overall: true
+
+exp_manager:
+  log_result: true
+  resume: true
+  output_dir: "outputs/${model.model_id}"
+  push_to_hub: true
+  push_to_model_repo: true
+  hf_results_repo: nolimitsxl/wazobia-asr-bench-results

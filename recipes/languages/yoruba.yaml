@@ -1,0 +1,52 @@
+# @package _global_
+defaults:
+  - /base
+  - _self_
+
+eval_ds:
+  hf_data_cfg:
+    africanvoices_yor:
+      repo_path: ${eval_ds.repo_path}
+      name: africanvoices_yor
+      split: test
+      lang_id: yor
+      source: africanvoices
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: true
+    afrispeech_yor:
+      repo_path: ${eval_ds.repo_path}
+      name: afrispeech_yor
+      split: test
+      lang_id: yor
+      source: afrispeech
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: true
+    fleurs_yor:
+      repo_path: ${eval_ds.repo_path}
+      name: fleurs_yor
+      split: test
+      lang_id: yor
+      source: fleurs
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: true
+    naijavoices_yor:
+      repo_path: ${eval_ds.repo_path}
+      name: naijavoices_yor
+      split: test
+      lang_id: yor
+      source: naijavoices
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: true
+    yecs_yor:
+      repo_path: ${eval_ds.repo_path}
+      name: yecs_yor
+      split: test
+      lang_id: yor
+      source: yecs
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: true

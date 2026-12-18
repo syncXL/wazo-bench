@@ -1,0 +1,52 @@
+# @package _global_
+defaults:
+  - /base
+  - _self_
+
+eval_ds:
+  hf_data_cfg:
+    africanvoices_hau:
+      repo_path: ${eval_ds.repo_path}
+      name: africanvoices_hau
+      split: test
+      lang_id: hau
+      source: africanvoices
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: false
+    afrispeech_hau:
+      repo_path: ${eval_ds.repo_path}
+      name: afrispeech_hau
+      split: test
+      lang_id: hau
+      source: afrispeech
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: false
+    clearvoice_hau:
+      repo_path: ${eval_ds.repo_path}
+      name: clearvoice_hau
+      split: test
+      lang_id: hau
+      source: clearvoice
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: false
+    fleurs_hau:
+      repo_path: ${eval_ds.repo_path}
+      name: fleurs_hau
+      split: test
+      lang_id: hau
+      source: fleurs
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: false
+    naijavoices_hau:
+      repo_path: ${eval_ds.repo_path}
+      name: naijavoices_hau
+      split: test
+      lang_id: hau
+      source: naijavoices
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: false

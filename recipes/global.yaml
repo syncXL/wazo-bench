@@ -1,0 +1,27 @@
+# @package _global_
+defaults:
+  - /languages/akan
+  - /languages/amharic
+  - /languages/ewe
+  - /languages/fulah
+  - /languages/fulfulde
+  - /languages/hausa
+  - /languages/igbo
+  - /languages/lingala
+  - /languages/luganda
+  - /languages/luo
+  - /languages/malagasy
+  - /languages/nigerian_pidgin
+  - /languages/nyanja
+  - /languages/oromo
+  - /languages/sesotho
+  - /languages/setswana
+  - /languages/shona
+  - /languages/somali
+  - /languages/swahili
+  - /languages/tigrinya
+  - /languages/wolof
+  - /languages/xhosa
+  - /languages/yoruba
+  - /languages/zulu
+  - _self_

@@ -1,0 +1,34 @@
+# @package _global_
+defaults:
+  - /base
+  - _self_
+
+eval_ds:
+  hf_data_cfg:
+    fleurs_xho:
+      repo_path: ${eval_ds.repo_path}
+      name: fleurs_xho
+      split: test
+      lang_id: xho
+      source: fleurs
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: false
+    multilingual-nchlt-dataset_xho:
+      repo_path: ${eval_ds.repo_path}
+      name: multilingual-nchlt-dataset_xho
+      split: test
+      lang_id: xho
+      source: multilingual-nchlt-dataset
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: false
+    za-african-next-voices_xho:
+      repo_path: ${eval_ds.repo_path}
+      name: za-african-next-voices_xho
+      split: test
+      lang_id: xho
+      source: za-african-next-voices
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: false

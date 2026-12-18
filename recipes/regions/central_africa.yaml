@@ -1,0 +1,4 @@
+# @package _global_
+defaults:
+  - /languages/lingala
+  - _self_

@@ -1,14 +1,24 @@
 [project]
-name = "wazobia-benchmark"
+name = "wazobia-bench"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
+authors = [
+    { name = "syncXL", email = "xlegend1251@gmail.com" }
+]
 requires-python = ">=3.13"
 dependencies = [
-    "ekko-bench",
-    "fire>=0.7.1",
-    "nemo-toolkit[asr]>=3.0.0",
+    "datasets>=5.2.0",
+    "hydra-core>=1.3.0",
+    "lightning>=2.6.6",
+    "nemo-toolkit[asr]>=1.4.0",
+    "omegaconf>=2.4.0",
+    "ruff>=0.17.7",
+    "torchaudio>=2.11.1",
+    "torchmetrics>=1.9.0",
+    "transformers>=5.27.1",
 ]
 
-[tool.uv.sources]
-ekko-bench = { git = "https://huggingface.co/spaces/nolimitsxl/ekko-bench" }
+[build-system]
+requires = ["uv_build>=0.12.7,<0.13.0"]
+build-backend = "uv_build"

@@ -1,0 +1,6 @@
+backend: lightning
+accelerator: auto
+devices: auto
+strategy: auto
+enable_progress_bar: true
+precision: bf16-mixed

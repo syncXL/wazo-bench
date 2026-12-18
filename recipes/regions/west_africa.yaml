@@ -1,0 +1,12 @@
+# @package _global_
+defaults:
+  - /languages/akan
+  - /languages/ewe
+  - /languages/fulah
+  - /languages/fulfulde
+  - /languages/hausa
+  - /languages/igbo
+  - /languages/nigerian_pidgin
+  - /languages/wolof
+  - /languages/yoruba
+  - _self_

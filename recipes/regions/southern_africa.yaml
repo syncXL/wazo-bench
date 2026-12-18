@@ -1,0 +1,8 @@
+# @package _global_
+defaults:
+  - /languages/sesotho
+  - /languages/setswana
+  - /languages/shona
+  - /languages/xhosa
+  - /languages/zulu
+  - _self_

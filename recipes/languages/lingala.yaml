@@ -1,0 +1,25 @@
+# @package _global_
+defaults:
+  - /base
+  - _self_
+
+eval_ds:
+  hf_data_cfg:
+    fleurs_lin:
+      repo_path: ${eval_ds.repo_path}
+      name: fleurs_lin
+      split: test
+      lang_id: lin
+      source: fleurs
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: false
+    waxalnlp_lin:
+      repo_path: ${eval_ds.repo_path}
+      name: waxalnlp_lin
+      split: test
+      lang_id: lin
+      source: waxalnlp
+      audio_key: ${eval_ds.audio_key}
+      text_key: ${eval_ds.text_key}
+      has_tones: false
