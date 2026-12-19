@@ -1,36 +1,45 @@
 from collections import defaultdict
-from collections.abc import MutableSequence, Mapping, Sequence
-
-
-import re
-import unicodedata
+from collections.abc import Mapping, MutableSequence, Sequence
 from typing import Any
 
 import torchmetrics
-from wazobia_bench.schema.base import NormCFG
+from wazobia_bench.normalize import NORMALIZER_VERSION, base_normalize, normalize_pair
+from wazobia_bench.schema.base import NormCFG, PostPredictionCFG
 from .ter.impl import TER
 
+try:
+    import editdistance as _editdistance
+except ImportError:
+    _editdistance = None
+
 METRICS_LIST = {
-    "wer" : torchmetrics.WordErrorRate,
-    "cer" : torchmetrics.CharErrorRate,
-    "ter": TER
+    "wer": torchmetrics.WordErrorRate,
+    "cer": torchmetrics.CharErrorRate,
+    "ter": TER,
 }
 
 
+def _fast_wer(preds: list[str], refs: list[str]) -> float:
+    errors = 0
+    total = 0
+    for pred, ref in zip(preds, refs):
+        ref_tokens = ref.split()
+        errors += _editdistance.eval(pred.split(), ref_tokens)
+        total += len(ref_tokens)
+    return float(errors / total) if total > 0 else 0.0
+
+
+def _fast_cer(preds: list[str], refs: list[str]) -> float:
+    errors = 0
+    total = 0
+    for pred, ref in zip(preds, refs):
+        errors += _editdistance.eval(pred, ref)
+        total += len(ref)
+    return float(errors / total) if total > 0 else 0.0
+
+
 def normalize(texts, remove_digits: bool, preserve_diacritics: bool):
-    normalized_texts = []
-    for text in texts:
-        if remove_digits:
-            text = re.sub(r"\d", "", text)
-        if not preserve_diacritics:
-            text = "".join(
-                char
-                for char in unicodedata.normalize("NFD", text)
-                if not unicodedata.combining(char)
-            )
-            text = unicodedata.normalize("NFC", text)
-        normalized_texts.append(text)
-    return normalized_texts
+    return base_normalize(texts, remove_digits=remove_digits, preserve_diacritics=preserve_diacritics)
 
 
 def compute_slice_metrics(
@@ -42,21 +51,39 @@ def compute_slice_metrics(
     requested_metrics: MutableSequence[str],
     norm_cfg: NormCFG,
     lang_id: str | None = None,
+    post_cfg: PostPredictionCFG | Mapping[str, Any] | None = None,
 ) -> Mapping[str, float]:
     resolved_lang_id = lang_id if lang_id is not None else slice_name.rsplit("_", 1)[-1]
-    metrics_obj = torchmetrics.MetricCollection(
-        {
-            m: METRICS_LIST[m](lang_id=resolved_lang_id) if m == "ter" else METRICS_LIST[m]()
-            for m in requested_metrics
-            if m != "rtfx"
-        },
-        prefix=slice_name + "_",
+    preds, refs = normalize_pair(
+        preds,
+        refs,
+        lang_id=resolved_lang_id,
+        norm_cfg=norm_cfg,
+        post_cfg=post_cfg,
     )
 
-    preds = normalize(preds, norm_cfg.remove_digits, norm_cfg.preserve_diacritics)
-    refs = normalize(refs, norm_cfg.remove_digits, norm_cfg.preserve_diacritics)
+    metrics: dict[str, float] = {}
+    tm_requested: list[str] = []
+    for m in requested_metrics:
+        if m == "rtfx":
+            continue
+        if _editdistance is not None and m == "wer":
+            metrics[f"{slice_name}_wer"] = _fast_wer(preds, refs)
+        elif _editdistance is not None and m == "cer":
+            metrics[f"{slice_name}_cer"] = _fast_cer(preds, refs)
+        else:
+            tm_requested.append(m)
 
-    metrics = {k: float(v) for k, v in metrics_obj(preds, refs).items()}
+    if tm_requested:
+        metrics_obj = torchmetrics.MetricCollection(
+            {
+                m: METRICS_LIST[m](lang_id=resolved_lang_id) if m == "ter" else METRICS_LIST[m]()
+                for m in tm_requested
+            },
+            prefix=slice_name + "_",
+        )
+        metrics.update({k: float(v) for k, v in metrics_obj(preds, refs).items()})
+
     if "rtfx" in requested_metrics:
         rtfx = total_audio_sec / total_infer_sec
         metrics |= {"rtfx": rtfx}

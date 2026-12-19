@@ -5,8 +5,10 @@ from pathlib import Path
 from typing import Any
 
 from omegaconf import OmegaConf
+import torch
 from huggingface_hub import hf_hub_download
 
+from wazobia_bench.normalize import NORMALIZER_VERSION
 from wazobia_bench.schema import base
 from wazobia_bench.utils import read_json, save_json, save_jsonl
 
@@ -75,26 +77,45 @@ class ExpManager:
             save_jsonl(slice_results, records)
 
     def log_metrics(self, ds_id: str, metrics: Mapping[str, float]):
-        metric_results = []
-        for task_id, value in metrics.items():
+        metric_results = [
+            self._format_result(ds_id, task_id, value)
+            for task_id, value in metrics.items()
+        ]
+        for task_id in metrics:
             if task_id not in self.tasks:
                 print(f"WARNING:  {task_id} not recognized as one of the {self.ds_id} task ids")
 
-            metric_results.append(self._format_result(ds_id, task_id, value))
-
-        stored_metrics_obj = OmegaConf.load(self.metric_pth) if self.metric_pth.exists() else []
-        if len(stored_metrics_obj) == 0:
-            stored_metrics = metric_results
-        else:
-            stored_metrics = stored_metrics_obj + OmegaConf.create(metric_results)  # type: ignore
-
-        OmegaConf.save(stored_metrics, self.metric_pth)
+        existing = (
+            OmegaConf.to_container(OmegaConf.load(self.metric_pth), resolve=True)
+            if self.metric_pth.exists()
+            else []
+        )
+        if not isinstance(existing, list):
+            existing = []
+        updated_keys = {(ds_id, task_id) for task_id in metrics}
+        kept = [
+            entry
+            for entry in existing
+            if isinstance(entry, Mapping)
+            and (
+                (entry.get("dataset") or {}).get("id"),
+                (entry.get("dataset") or {}).get("task_id"),
+            )
+            not in updated_keys
+        ]
+        OmegaConf.save(kept + metric_results, self.metric_pth)
 
     def log_metadata(
         self,
         model_cfg: base.ModelCFG,
         evaluated_slices: Sequence[str],
         evaluated_languages: Sequence[str],
+        requested_batch_size: int | None = None,
+        effective_batch_size: int | None = None,
+        gpu_name: str | None = None,
+        num_params: int | None = None,
+        checkpoint_size_mb: float | None = None,
+        normalizer_version: str = NORMALIZER_VERSION,
     ) -> None:
         raw_coverage = getattr(model_cfg, "coverage", None)
         if raw_coverage is None:
@@ -112,10 +133,28 @@ class ExpManager:
         merged_slices = sorted(set(existing.get("evaluated_slices", [])) | set(evaluated_slices))
         merged_languages = sorted(set(existing.get("evaluated_languages", [])) | set(evaluated_languages))
 
+        req_bs = int(requested_batch_size if requested_batch_size is not None else model_cfg.batch_size)
+        eff_bs = int(effective_batch_size if effective_batch_size is not None else req_bs)
+        resolved_gpu = (
+            gpu_name
+            if gpu_name is not None
+            else (torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu")
+        )
+        resolved_num_params = num_params if num_params is not None else existing.get("num_params")
+        resolved_ckpt_mb = (
+            checkpoint_size_mb if checkpoint_size_mb is not None else existing.get("checkpoint_size_mb")
+        )
+
         metadata = {
             "model_id": str(model_cfg.model_id),
             "arch": str(model_cfg.arch),
             "backend": str(model_cfg.backend),
+            "num_params": resolved_num_params,
+            "checkpoint_size_mb": resolved_ckpt_mb,
+            "requested_batch_size": req_bs,
+            "effective_batch_size": eff_bs,
+            "gpu_name": resolved_gpu,
+            "normalizer_version": str(normalizer_version),
             "declared_coverage": declared_coverage,
             "coverage_map": coverage_map,
             "skip_uncovered": bool(getattr(model_cfg, "skip_uncovered", False)),

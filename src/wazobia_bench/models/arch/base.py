@@ -2,9 +2,11 @@ import time
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 
+import torch
 from lightning import LightningModule
 from wazobia_bench.schema.data import ASRBatch
 from wazobia_bench import utils
+
 
 class BaseASRModule(LightningModule, ABC):
     def __init__(
@@ -13,6 +15,7 @@ class BaseASRModule(LightningModule, ABC):
         sample_rate: int = 16_000,
         coverage: Mapping[str, str] | None = None,
         use_adapter: bool = False,
+        dtype: str | torch.dtype = "bfloat16",
         **generation_kwargs,
     ):
         super().__init__()
@@ -20,7 +23,19 @@ class BaseASRModule(LightningModule, ABC):
         self.sample_rate = sample_rate
         self.coverage = coverage
         self.use_adapter = use_adapter
+        self.torch_dtype = self._resolve_dtype(dtype)
         self.generation_kwargs = generation_kwargs
+
+    @staticmethod
+    def _resolve_dtype(dtype: str | torch.dtype | None) -> torch.dtype:
+        if isinstance(dtype, torch.dtype):
+            return dtype
+        if dtype is None or dtype == "auto":
+            return torch.bfloat16
+        resolved = getattr(torch, dtype, None)
+        if not isinstance(resolved, torch.dtype):
+            raise ValueError(f"Unsupported torch dtype: {dtype!r}")
+        return resolved
 
     @abstractmethod
     def transcribe_batch(self, batch: ASRBatch) -> list[str]:

@@ -1,5 +1,5 @@
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 if sys.version_info >= (3, 11):
@@ -20,13 +20,22 @@ class ModelBackend(StrEnum):
 class ModelArchEnum(StrEnum):
     WHISPER = "whisper"
     NEMO = "nemo"
+    PARAKEET = "parakeet"
     WAV2VEC2 = "wav2vec2"
+    OMNIASRLLM = "omniasrllm"
+    SEAMLESS = "seamless"
     
 
 @dataclass
 class NormCFG:
     remove_digits: bool
     preserve_diacritics: bool
+
+@dataclass
+class PostPredictionCFG:
+    strip_text: list[str] = field(default_factory=list)
+    strip_regex: list[str] = field(default_factory=list)
+
 
 @dataclass
 class ModelCFG:
@@ -41,6 +50,7 @@ class ModelCFG:
     coverage: dict[str, str] | None = None
     skip_uncovered: bool = False
     use_adapter: bool = False
+    post_prediction: PostPredictionCFG = field(default_factory=PostPredictionCFG)
 
 @dataclass
 class DatasetCFG:
@@ -63,6 +73,7 @@ class ManagerCFG:
     push_to_hub: bool
     push_to_model_repo: bool
     hf_results_repo: str
+    skip_if_exists: bool = False
 
 @dataclass
 class LightningCFG:
@@ -72,10 +83,12 @@ class LightningCFG:
     enable_progress_bar: bool
     precision: str
     backend: str = "lightning"
+    adaptive_batch_size: bool = True
 
 @dataclass
 class ApiCFG:
     backend: str = "api"
+    adaptive_batch_size: bool = True
 
 @dataclass
 class SourceCFG:

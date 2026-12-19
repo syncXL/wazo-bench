@@ -16,6 +16,9 @@ model:
   coverage: null
   skip_uncovered: false
   use_adapter: false
+  post_prediction:
+    strip_text: []
+    strip_regex: []
 
 source:
   url: ???
@@ -50,6 +53,7 @@ aggregates:
 exp_manager:
   log_result: true
   resume: true
+  skip_if_exists: false
   output_dir: "outputs/${model.model_id}"
   push_to_hub: true
   push_to_model_repo: true
